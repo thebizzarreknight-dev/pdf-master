@@ -1,0 +1,35 @@
+
+
+name: Build PDF Master Debian package
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-deb:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Debian package
+        run: npm run dist:linux
+
+      - name: Upload .deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdf-master-deb
+          path: release/*.deb
+          if-no-files-found: error
